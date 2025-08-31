@@ -2,12 +2,13 @@
 
 import React, { useContext, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Search, ChevronDown, List, LayoutGrid, Rows } from "lucide-react";
+import { Search, List, LayoutGrid, Rows } from "lucide-react";
 import { NotesContext } from "@/contexts/notes-context";
 import { format } from "date-fns";
 import { type Note } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import Link from 'next/link';
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 type NoteListProps = {
   onNoteSelect: (id: string) => void;
@@ -18,36 +19,40 @@ type ViewMode = "list" | "grid" | "detail";
 const NoteCard = ({ note, viewMode, onNoteSelect }: { note: Note, viewMode: ViewMode, onNoteSelect: (id: string) => void }) => {
     const getNoteSnippet = (content: string) => {
         const text = content.replace(/<[^>]+>/g, " ");
-        if (viewMode === 'grid') {
-            return text.length > 80 ? text.substring(0, 80) + "..." : text || "No additional text";
-        }
-        return text.length > 100 ? text.substring(0, 100) + "..." : text || "No additional text";
+        const maxLength = viewMode === 'grid' ? 100 : 120;
+        return text.length > maxLength ? text.substring(0, maxLength) + "..." : text || "No additional text";
     };
 
     return (
-        <button
-            onClick={() => onNoteSelect(note.id)}
-            className={cn("w-full text-left p-4 rounded-lg bg-card hover:bg-secondary", {
-                "flex flex-col": viewMode !== 'grid',
-                "h-48": viewMode === 'grid',
-                "h-auto": viewMode !== 'grid'
-            })}
-        >
-            <h3 className={cn("font-semibold truncate mb-1", {
-                "text-base": viewMode !== 'grid',
-                "text-sm": viewMode === 'grid'
-            })}>{note.title || "Untitled"}</h3>
-            <p className={cn("text-muted-foreground", {
-                "text-sm": viewMode !== 'grid',
-                "text-xs": viewMode === 'grid',
-                "line-clamp-3": viewMode === 'grid',
-                 "truncate": viewMode !== 'grid',
-            })}>{getNoteSnippet(note.content)}</p>
-             <div className="flex-grow"></div>
-            <p className="text-xs text-muted-foreground mt-2">
-                {format(new Date(note.updatedAt), viewMode === 'detail' ? "MMMM dd, yyyy" : "MM/dd")}
-            </p>
-        </button>
+      <Card
+        onClick={() => onNoteSelect(note.id)}
+        className={cn("w-full text-left bg-card hover:bg-secondary/50 cursor-pointer transition-colors", {
+          "h-48 flex flex-col": viewMode === 'grid',
+        })}
+      >
+        <CardContent className="p-4 flex flex-col h-full">
+          <h3 className={cn("font-semibold truncate mb-2", {
+              "text-lg": viewMode !== 'grid',
+              "text-base": viewMode === 'grid'
+          })}>{note.title || "Untitled"}</h3>
+          
+          <p className={cn("text-muted-foreground text-sm", {
+              "line-clamp-3": viewMode === 'grid',
+              "truncate": viewMode !== 'grid',
+          })}>{getNoteSnippet(note.content)}</p>
+
+          <div className="flex-grow"></div>
+
+          <div className="flex items-center justify-between mt-4">
+              <p className="text-xs text-muted-foreground">
+                  {format(new Date(note.updatedAt), viewMode === 'detail' ? "MMMM dd, yyyy" : "MMM dd")}
+              </p>
+              <div className="flex gap-2">
+                {note.tags.slice(0, 2).map(tag => <Badge key={tag} variant="secondary">{tag}</Badge>)}
+              </div>
+          </div>
+        </CardContent>
+      </Card>
     )
 }
 
@@ -79,51 +84,44 @@ export function NoteList({ onNoteSelect }: NoteListProps) {
       }
       acc[month].push(note);
       return acc;
-    }, {} as Record<string, typeof notes>);
+    }, {} as Record<string, Note[]>);
 
   }, [context, searchQuery]);
 
   if (!context) return null;
   
   return (
-    <div className="p-4 space-y-4">
-      <header className="flex items-center justify-between">
-        <Link href="/folders">
-            <div className="flex items-center gap-2 cursor-pointer">
-                <h1 className="text-4xl font-bold">Notes</h1>
-                <ChevronDown className="h-6 w-6 text-muted-foreground" />
-            </div>
-        </Link>
-        <div className="flex items-center gap-2 rounded-full bg-secondary p-1">
-            <button onClick={() => setViewMode('list')} className={cn("p-2 rounded-full", {"bg-background text-primary": viewMode === 'list', "text-muted-foreground": viewMode !== 'list'})}>
+    <div className="p-4 md:p-6 space-y-4">
+      <div className="flex flex-col md:flex-row md:items-center gap-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Input
+            placeholder="Search notes..."
+            className="pl-10 h-11 w-full bg-secondary border-none focus-visible:ring-primary"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <div className="flex items-center gap-2 rounded-lg bg-secondary p-1">
+            <button onClick={() => setViewMode('list')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'list', "text-muted-foreground": viewMode !== 'list'})}>
                 <List className="h-5 w-5" />
             </button>
-            <button onClick={() => setViewMode('grid')} className={cn("p-2 rounded-full", {"bg-background text-primary": viewMode === 'grid', "text-muted-foreground": viewMode !== 'grid'})}>
+            <button onClick={() => setViewMode('grid')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'grid', "text-muted-foreground": viewMode !== 'grid'})}>
                 <LayoutGrid className="h-5 w-5" />
             </button>
-            <button onClick={() => setViewMode('detail')} className={cn("p-2 rounded-full", {"bg-background text-primary": viewMode === 'detail', "text-muted-foreground": viewMode !== 'detail'})}>
+            <button onClick={() => setViewMode('detail')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'detail', "text-muted-foreground": viewMode !== 'detail'})}>
                 <Rows className="h-5 w-5" />
             </button>
         </div>
-      </header>
-
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-        <Input
-          placeholder="Search"
-          className="pl-10 h-12 rounded-full bg-secondary border-none"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-8">
         {Object.entries(groupedNotes).map(([month, notes]) => (
           <div key={month}>
-            <h2 className="font-bold text-lg mb-2 px-2">{month}</h2>
-            <div className={cn("space-y-2", {
-                "grid grid-cols-2 gap-2": viewMode === 'grid',
-                "space-y-2": viewMode !== 'grid'
+            <h2 className="font-semibold text-lg mb-4 px-2">{month}</h2>
+            <div className={cn({
+                "space-y-3": viewMode !== 'grid',
+                "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4": viewMode === 'grid',
             })}>
               {notes.map((note) => (
                 <NoteCard key={note.id} note={note} viewMode={viewMode} onNoteSelect={onNoteSelect} />
