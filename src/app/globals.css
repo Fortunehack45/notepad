@@ -66,7 +66,11 @@ body {
     @apply bg-background text-foreground;
   }
   .note-editor-content {
-    @apply prose prose-sm sm:prose-base dark:prose-invert max-w-none focus:outline-none;
+    @apply prose prose-sm sm:prose-base dark:prose-invert max-w-none focus:outline-none min-h-[10rem];
+  }
+  .note-editor-content:empty:before {
+    content: attr(data-placeholder);
+    @apply text-muted-foreground pointer-events-none;
   }
   .note-editor-content h1, .note-editor-content h2, .note-editor-content h3 {
     @apply font-headline;

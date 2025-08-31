@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo, useContext } from "react";
@@ -19,13 +20,19 @@ import {
   Sparkles,
   X,
   Loader,
-  ChevronLeft
+  ChevronLeft,
+  Undo,
+  Redo,
+  MoreVertical,
+  Tags,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { suggestTags } from "@/ai/flows/suggest-tags";
 import { useToast } from "@/hooks/use-toast";
 import { NotesContext } from "@/contexts/notes-context";
@@ -36,7 +43,7 @@ interface NoteEditorProps {
   allTags: Tag[];
 }
 
-const RichTextToolbar = ({ onCommand }: { onCommand: (command: string, value?: string) => void }) => {
+const RichTextToolbar = ({ onCommand, onSuggestTags, isSuggestingTags, onTagsClick }: { onCommand: (command: string, value?: string) => void, onSuggestTags: () => void, isSuggestingTags: boolean, onTagsClick: () => void }) => {
   const tools = [
     { command: "bold", icon: Bold, tooltip: "Bold" },
     { command: "italic", icon: Italic, tooltip: "Italic" },
@@ -49,7 +56,14 @@ const RichTextToolbar = ({ onCommand }: { onCommand: (command: string, value?: s
   ];
 
   return (
-    <div className="flex items-center gap-1 flex-wrap p-2 border-b">
+    <div className="flex items-center gap-1 flex-wrap p-2 border-t bg-background">
+      <Button variant="ghost" size="icon" onClick={onSuggestTags} disabled={isSuggestingTags}>
+        {isSuggestingTags ? <Loader className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+      </Button>
+      <Button variant="ghost" size="icon" onClick={onTagsClick}>
+        <Tags className="h-4 w-4" />
+      </Button>
+      <Separator orientation="vertical" className="h-6 mx-1" />
       {tools.map((tool) => (
         <Button
           key={tool.tooltip}
@@ -122,6 +136,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const notesContext = useContext(NotesContext);
+  const [isTagSheetOpen, setTagSheetOpen] = useState(false);
 
 
   useEffect(() => {
@@ -132,7 +147,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
     }, 500);
     return () => clearTimeout(handler);
   }, [title, content, tags, note.id, note.title, note.content, note.tags, onUpdate]);
-  
+
   const handleContentChange = (e: React.FormEvent<HTMLDivElement>) => {
     setContent(e.currentTarget.innerHTML);
   };
@@ -142,7 +157,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
     contentRef.current?.focus();
     setContent(contentRef.current?.innerHTML || "");
   };
-  
+
   const handleSuggestTags = async () => {
     setIsSuggestingTags(true);
     setSuggestedTags([]);
@@ -170,7 +185,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   const togglePin = () => {
     onUpdate({ id: note.id, isPinned: !note.isPinned });
   };
-  
+
   const toggleLock = () => {
     if (isUnlocked) {
       onUpdate({ id: note.id, isLocked: true });
@@ -202,15 +217,15 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   }, [note.updatedAt]);
 
   if (!isUnlocked) {
-     return (
-        <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-card text-card-foreground">
-            <Lock className="w-16 h-16 text-muted-foreground mb-4" />
-            <h2 className="text-2xl font-bold mb-2">Note Locked</h2>
-            <p className="text-muted-foreground mb-4">Enter the password to view this note.</p>
-            <Button onClick={toggleLock}>
-                <Unlock className="mr-2 h-4 w-4" /> Unlock Note
-            </Button>
-        </div>
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-card text-card-foreground">
+        <Lock className="w-16 h-16 text-muted-foreground mb-4" />
+        <h2 className="text-2xl font-bold mb-2">Note Locked</h2>
+        <p className="text-muted-foreground mb-4">Enter the password to view this note.</p>
+        <Button onClick={toggleLock}>
+          <Unlock className="mr-2 h-4 w-4" /> Unlock Note
+        </Button>
+      </div>
     );
   }
 
@@ -218,64 +233,97 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
     <div className="flex-1 flex flex-col min-h-0 bg-card text-card-foreground">
       <header className="flex items-center p-2 pr-4 border-b h-14 shrink-0">
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="md:hidden">
-              <ChevronLeft />
+          <Button variant="ghost" size="icon" onClick={() => window.history.back()}>
+            <ChevronLeft />
           </Button>
+          <span className="font-semibold">Notes</span>
         </div>
-        <div className="flex-1">
-          <Input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Untitled Note"
-            className="border-none text-lg font-bold tracking-tight shadow-none focus-visible:ring-0 bg-transparent"
-          />
-        </div>
+        <div className="flex-1" />
         <div className="flex items-center gap-1">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" onClick={handleSuggestTags} disabled={isSuggestingTags}>
-                {isSuggestingTags ? <Loader className="h-4 w-4 animate-spin"/> : <Sparkles className="h-4 w-4" />}
+          <Button variant="ghost" size="icon" onMouseDown={(e) => { e.preventDefault(); handleCommand('undo'); }}>
+            <Undo className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon" onMouseDown={(e) => { e.preventDefault(); handleCommand('redo'); }}>
+            <Redo className="h-4 w-4" />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <MoreVertical className="h-4 w-4" />
               </Button>
-            </PopoverTrigger>
-            {suggestedTags.length > 0 && (
-              <PopoverContent className="w-auto p-2">
-                <div className="flex flex-wrap gap-2">
-                  {suggestedTags.map((tag) => (
-                    <Button key={tag} size="sm" variant="outline" onClick={() => addSuggestedTag(tag)}>
-                      {tag}
-                    </Button>
-                  ))}
-                </div>
-              </PopoverContent>
-            )}
-          </Popover>
-          <Button variant="ghost" size="icon" onClick={togglePin}>
-            {note.isPinned ? <PinOff className="h-4 w-4 text-primary" /> : <Pin className="h-4 w-4" />}
-          </Button>
-          <Button variant="ghost" size="icon" onClick={toggleLock}>
-            {isUnlocked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
-          </Button>
-          <Button variant="ghost" size="icon" className="hover:text-destructive" onClick={handleDelete}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={togglePin}>
+                {note.isPinned ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />}
+                <span>{note.isPinned ? 'Unpin' : 'Pin'}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={toggleLock}>
+                {isUnlocked ? <Lock className="mr-2 h-4 w-4" /> : <Unlock className="mr-2 h-4 w-4" />}
+                <span>{isUnlocked ? 'Lock' : 'Unlock'}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleDelete} className="text-destructive">
+                <Trash2 className="mr-2 h-4 w-4" />
+                <span>Delete</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
       
       <div className="flex-1 flex flex-col min-h-0">
-        <RichTextToolbar onCommand={handleCommand} />
-        <div className="flex-1 overflow-y-auto p-4 md:p-6">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+          <Input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Title"
+            className="border-none text-2xl font-bold tracking-tight shadow-none focus-visible:ring-0 bg-transparent px-0 h-auto"
+          />
           <div
             ref={contentRef}
             contentEditable
             onInput={handleContentChange}
             dangerouslySetInnerHTML={{ __html: content }}
             className="note-editor-content"
+            data-placeholder="Note something down"
           />
         </div>
-        <Separator />
-        <div className="shrink-0">
-          <TagInput tags={tags} setTags={setTags} />
-        </div>
+        <Sheet open={isTagSheetOpen} onOpenChange={setTagSheetOpen}>
+          <SheetTrigger asChild>
+            <button className="hidden">Open Tag Sheet</button>
+          </SheetTrigger>
+          <SheetContent side="bottom" className="rounded-t-lg">
+            <SheetHeader>
+              <SheetTitle>Tags</SheetTitle>
+            </SheetHeader>
+            <div className="py-4">
+              <TagInput tags={tags} setTags={setTags} />
+              <Separator className="my-4" />
+              {isSuggestingTags ? (
+                <div className="flex justify-center">
+                  <Loader className="h-6 w-6 animate-spin" />
+                </div>
+              ) : (
+                <>
+                  {suggestedTags.length > 0 && (
+                     <div className="flex flex-wrap gap-2">
+                       {suggestedTags.map((tag) => (
+                         <Button key={tag} size="sm" variant="outline" onClick={() => addSuggestedTag(tag)}>
+                           {tag}
+                         </Button>
+                       ))}
+                     </div>
+                  )}
+                </>
+              )}
+            </div>
+          </SheetContent>
+        </Sheet>
+        <RichTextToolbar 
+          onCommand={handleCommand}
+          onSuggestTags={handleSuggestTags}
+          isSuggestingTags={isSuggestingTags}
+          onTagsClick={() => setTagSheetOpen(true)}
+        />
         <footer className="shrink-0 text-xs text-muted-foreground p-2 text-center border-t">
           Last updated: {lastUpdated}
         </footer>
