@@ -4,13 +4,6 @@
 import React, { useState, useEffect, useRef, useMemo, useContext } from "react";
 import { type Note, type Tag } from "@/lib/types";
 import {
-  Bold,
-  Italic,
-  Underline,
-  List,
-  Heading1,
-  Heading2,
-  Heading3,
   Pin,
   PinOff,
   Lock,
@@ -23,14 +16,6 @@ import {
   Undo,
   Redo,
   MoreVertical,
-  Tags,
-  Strikethrough,
-  Camera,
-  CheckSquare,
-  Paperclip,
-  Mic,
-  ChevronDown,
-  ChevronUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,89 +33,6 @@ interface NoteEditorProps {
   allTags: Tag[];
   onClose: () => void;
 }
-
-const AiIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg {...props} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M14.46,3.16l-2.7,8.02l-2.65-8.02H6.38l4.24,12.55h1.93l4.24-12.55H14.46z" fill="currentColor"/>
-    </svg>
-);
-
-const AaIcon = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg {...props} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12.25 19H14.75L9.5 5H7L1.75 19H4.25L5.45 15.6H11.05L12.25 19ZM8.25 7.4L10.1 13.6H6.4L8.25 7.4Z" fill="currentColor"/>
-        <path d="M16 7H21V9H18.5V17H16.5V9H14V7H16Z" fill="currentColor"/>
-    </svg>
-);
-
-const RichTextToolbar = ({ onCommand, onSuggestTags, isSuggestingTags, onTagsClick }: { onCommand: (command: string, value?: string) => void, onSuggestTags: () => void, isSuggestingTags: boolean, onTagsClick: () => void }) => {
-  const [showSecondRow, setShowSecondRow] = useState(true);
-
-  const primaryTools = [
-      { id: 'ai', icon: AiIcon, tooltip: "AI Tools" },
-      { id: 'format', icon: AaIcon, tooltip: "Formatting" },
-      { id: 'camera', icon: Camera, tooltip: "Insert Image" },
-      { id: 'checkbox', icon: CheckSquare, tooltip: "Insert Checkbox" },
-      { id: 'attach', icon: Paperclip, tooltip: "Attach File" },
-  ];
-
-  const secondaryTools = [
-    { command: "strikethrough", icon: Strikethrough, tooltip: "Strikethrough" },
-    { command: "bold", icon: Bold, tooltip: "Bold" },
-    { command: "italic", icon: Italic, tooltip: "Italic" },
-    { command: "underline", icon: Underline, tooltip: "Underline" },
-    { command: "insertUnorderedList", icon: List, tooltip: "Bullet List" },
-    { command: "formatBlock", value: "h1", icon: Heading1, tooltip: "Heading 1" },
-    { command: "formatBlock", value: "h2", icon: Heading2, tooltip: "Heading 2" },
-    { command: "formatBlock", value: "p", icon: Heading3, tooltip: "Paragraph" },
-    { id: 'tags', icon: Tags, tooltip: 'Tags', onClick: onTagsClick },
-    { id: 'suggest', icon: Sparkles, tooltip: 'Suggest Tags', onClick: onSuggestTags, disabled: isSuggestingTags },
-    { id: 'mic', icon: Mic, tooltip: 'Voice note' }
-  ];
-
-  const handlePrimaryClick = (id: string) => {
-    // Placeholder for actions
-    console.log(`${id} clicked`);
-  }
-
-  return (
-    <div className="flex flex-col bg-card border-t">
-        <div className="flex items-center justify-around p-2">
-            {primaryTools.map(tool => (
-                <Button key={tool.id} variant="ghost" size="icon" onClick={() => handlePrimaryClick(tool.id)} aria-label={tool.tooltip}>
-                    <tool.icon className="h-6 w-6" />
-                </Button>
-            ))}
-            <Button variant="ghost" size="icon" onClick={() => setShowSecondRow(!showSecondRow)}>
-                {showSecondRow ? <ChevronDown className="h-6 w-6" /> : <ChevronUp className="h-6 w-6" />}
-            </Button>
-        </div>
-        {showSecondRow && (
-            <div className="flex items-center gap-1 flex-wrap p-2 overflow-x-auto">
-                 {secondaryTools.map((tool) => (
-                    <Button
-                    key={tool.tooltip}
-                    variant="ghost"
-                    size="icon"
-                    disabled={'disabled' in tool && tool.disabled}
-                    onMouseDown={(e) => {
-                        e.preventDefault();
-                        if ('command' in tool) {
-                            onCommand(tool.command, tool.value);
-                        }
-                        if ('onClick' in tool && tool.onClick) {
-                            tool.onClick();
-                        }
-                    }}
-                    aria-label={tool.tooltip}
-                    >
-                    {isSuggestingTags && tool.id === 'suggest' ? <Loader className="h-4 w-4 animate-spin" /> : <tool.icon className="h-4 w-4" />}
-                    </Button>
-                ))}
-            </div>
-        )}
-    </div>
-  );
-};
 
 const TagInput = ({ tags, setTags }: { tags: string[], setTags: (tags: string[]) => void }) => {
   const [inputValue, setInputValue] = useState("");
@@ -394,15 +296,6 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
                   </div>
               </SheetContent>
             </Sheet>
-            <RichTextToolbar 
-              onCommand={handleCommand}
-              onSuggestTags={handleSuggestTags}
-              isSuggestingTags={isSuggestingTags}
-              onTagsClick={() => {
-                handleSuggestTags();
-                setTagSheetOpen(true);
-              }}
-            />
         </div>
       </div>
     </div>
