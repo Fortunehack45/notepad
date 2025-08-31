@@ -105,15 +105,15 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
     if (!visualViewport) return;
 
     const resizeHandler = () => {
-        const inset = window.innerHeight - visualViewport.height;
-        setBottomInset(inset);
+      const keyboardHeight = window.innerHeight - visualViewport.height;
+      setBottomInset(keyboardHeight > 0 ? keyboardHeight : 0);
     };
 
     visualViewport.addEventListener('resize', resizeHandler);
-    resizeHandler();
+    resizeHandler(); // Initial call
 
     return () => {
-        visualViewport.removeEventListener('resize', resizeHandler);
+      visualViewport.removeEventListener('resize', resizeHandler);
     };
   }, []);
 
@@ -284,7 +284,7 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
                         <Button variant="ghost" size="icon"><Camera className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon"><CheckSquare className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon"><PlusSquare className="w-5 h-5" /></Button>
-                        <Button variant B="ghost" size="icon"><Paperclip className="w-5 h-5" /></Button>
+                        <Button variant="ghost" size="icon"><Paperclip className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon" onClick={() => setTagSheetOpen(true)}><Badge className="p-1">#</Badge></Button>
                         <Button variant="ghost" size="icon"><Mic className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon"><ListTodo className="w-5 h-5" /></Button>
