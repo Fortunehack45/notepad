@@ -10,15 +10,10 @@ import { ListFilter, Search, X, Clock, ChevronUp, ChevronDown } from "lucide-rea
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-const initialTasks = [
-  { id: 1, text: "Create a Task", completed: false },
-  { id: 2, text: "Tap to Edit", completed: false },
-  { id: 3, text: "Happy", completed: true },
-  { id: 4, text: "Welcome to Tasks", completed: true },
-  { id: 5, text: "Another completed task", completed: true },
-  { id: 6, text: "And one more for good measure", completed: true },
-  { id: 7, text: "This one is to test scrolling", completed: true },
-  { id: 8, text: "You should see this last one", completed: true },
+const initialTasks: Task[] = [
+  { id: Date.now(), text: "Welcome to your new task list!", completed: false },
+  { id: Date.now() + 1, text: "Click the '+' to add a new task.", completed: false },
+  { id: Date.now() + 2, text: "Check this off to complete it.", completed: false },
 ];
 
 interface Task {
@@ -27,8 +22,48 @@ interface Task {
     completed: boolean;
 }
 
+const useLocalStorage = <T,>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] => {
+  const [storedValue, setStoredValue] = useState<T>(() => initialValue);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
+    try {
+      const item = window.localStorage.getItem(key);
+      if (item) {
+        setStoredValue(JSON.parse(item));
+      } else {
+        window.localStorage.setItem(key, JSON.stringify(initialValue));
+        setStoredValue(initialValue);
+      }
+    } catch (error) {
+      console.error(error);
+      setStoredValue(initialValue);
+    }
+  }, [key, initialValue, isMounted]);
+
+
+  const setValue: React.Dispatch<React.SetStateAction<T>> = (value) => {
+    if(!isMounted) return;
+    try {
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
+      setStoredValue(valueToStore);
+      window.localStorage.setItem(key, JSON.stringify(valueToStore));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  return [storedValue, setValue];
+};
+
+
 export default function TasksPage() {
-    const [tasks, setTasks] = useState<Task[]>(initialTasks);
+    const [tasks, setTasks] = useLocalStorage<Task[]>("tasks", initialTasks);
     const [searchQuery, setSearchQuery] = useState("");
     const [isAddingTask, setIsAddingTask] = useState(false);
     const [newTaskText, setNewTaskText] = useState("");
@@ -70,7 +105,7 @@ export default function TasksPage() {
     const completedTasks = filteredTasks.filter(task => task.completed);
 
     return (
-        <div className="flex flex-col h-full bg-background text-foreground overflow-hidden">
+        <div className="flex flex-col h-full bg-background text-foreground">
             <div className="flex-shrink-0 p-4 md:p-6">
                 <header className="flex items-center justify-between h-14">
                     <h1 className="text-3xl font-bold">Tasks</h1>
@@ -95,7 +130,7 @@ export default function TasksPage() {
             </div>
             
             <div className="flex-1 overflow-y-auto px-4 md:px-6">
-                <div className="pb-24">
+                <div className="pb-4">
                     <div className="space-y-4">
                         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">To Be Completed</h2>
                         {incompleteTasks.map((task) => (
@@ -150,45 +185,47 @@ export default function TasksPage() {
             </div>
 
             {isAddingTask && (
-                <AnimatePresence>
-                    <motion.div
-                        initial={{ y: "100%" }}
-                        animate={{ y: 0 }}
-                        exit={{ y: "100%" }}
-                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                        className="fixed bottom-0 left-0 right-0 z-50"
-                    >
-                        <Card className="bg-card border-t-2 rounded-t-2xl shadow-lg">
-                            <div className="p-4">
-                                <div className="flex justify-between items-center mb-4">
-                                    <h2 className="text-lg font-semibold">New Task</h2>
-                                    <Button variant="ghost" size="icon" onClick={() => setIsAddingTask(false)}>
-                                        <X className="h-5 w-5" />
-                                    </Button>
+                <div className="fixed bottom-0 left-0 right-0 z-50">
+                    <AnimatePresence>
+                        <motion.div
+                            initial={{ y: "100%" }}
+                            animate={{ y: 0 }}
+                            exit={{ y: "100%" }}
+                            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                            
+                        >
+                            <Card className="bg-card border-t-2 rounded-t-2xl shadow-lg">
+                                <div className="p-4">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <h2 className="text-lg font-semibold">New Task</h2>
+                                        <Button variant="ghost" size="icon" onClick={() => setIsAddingTask(false)}>
+                                            <X className="h-5 w-5" />
+                                        </Button>
+                                    </div>
+                                    <Input
+                                        placeholder="Add a task"
+                                        className="h-12 bg-secondary border-none rounded-lg text-base"
+                                        value={newTaskText}
+                                        onChange={(e) => setNewTaskText(e.target.value)}
+                                        autoFocus
+                                    />
+                                    <div className="flex justify-between items-center mt-4">
+                                        <Button variant="outline" className="rounded-full">
+                                            <Clock className="mr-2 h-4 w-4" />
+                                            Add Reminder
+                                        </Button>
+                                        <Button 
+                                            className="bg-primary text-primary-foreground rounded-full px-6"
+                                            onClick={handleAddTask}
+                                        >
+                                            Save
+                                        </Button>
+                                    </div>
                                 </div>
-                                <Input
-                                    placeholder="Add a task"
-                                    className="h-12 bg-secondary border-none rounded-lg text-base"
-                                    value={newTaskText}
-                                    onChange={(e) => setNewTaskText(e.target.value)}
-                                    autoFocus
-                                />
-                                <div className="flex justify-between items-center mt-4">
-                                    <Button variant="outline" className="rounded-full">
-                                        <Clock className="mr-2 h-4 w-4" />
-                                        Add Reminder
-                                    </Button>
-                                    <Button 
-                                        className="bg-primary text-primary-foreground rounded-full px-6"
-                                        onClick={handleAddTask}
-                                    >
-                                        Save
-                                    </Button>
-                                </div>
-                            </div>
-                        </Card>
-                    </motion.div>
-                </AnimatePresence>
+                            </Card>
+                        </motion.div>
+                    </AnimatePresence>
+                </div>
             )}
         </div>
     );
