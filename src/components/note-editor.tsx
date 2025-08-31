@@ -46,13 +46,12 @@ interface NoteEditorProps {
   note: Note;
   onUpdate: (note: Partial<Note> & { id: string }) => void;
   allTags: Tag[];
+  onClose: () => void;
 }
 
 const AiIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg {...props} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" strokeWidth="2"/>
-        <path d="M12 7V17M9 12H15" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-        <path d="M7 17V12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+        <path d="M14.46,3.16l-2.7,8.02l-2.65-8.02H6.38l4.24,12.55h1.93l4.24-12.55H14.46z" fill="currentColor"/>
     </svg>
 );
 
@@ -175,7 +174,7 @@ const TagInput = ({ tags, setTags }: { tags: string[], setTags: (tags: string[])
   );
 };
 
-export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
+export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
   const [tags, setTags] = useState(note.tags);
@@ -188,23 +187,23 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   const { toast } = useToast();
   const notesContext = useContext(NotesContext);
   const [isTagSheetOpen, setTagSheetOpen] = useState(false);
-  const editorRef = useRef<HTMLDivElement>(null);
-  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  
+  const [bottomInset, setBottomInset] = useState(0);
 
   useEffect(() => {
-    const checkKeyboard = () => {
-      if (window.visualViewport) {
-        const { height } = window.visualViewport;
-        const keyboardVisible = height < window.innerHeight - 150;
-        setIsKeyboardVisible(keyboardVisible);
-      }
-    };
+    if (typeof window !== 'undefined' && window.visualViewport) {
+      const viewport = window.visualViewport;
+      
+      const resizeHandler = () => {
+        const inset = window.innerHeight - viewport.height;
+        setBottomInset(inset > 100 ? inset : 0);
+      };
 
-    window.visualViewport?.addEventListener('resize', checkKeyboard);
-    checkKeyboard();
-
-    return () => window.visualViewport?.removeEventListener('resize', checkKeyboard);
+      viewport.addEventListener('resize', resizeHandler);
+      return () => viewport.removeEventListener('resize', resizeHandler);
+    }
   }, []);
+
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -273,6 +272,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   const handleDelete = () => {
     if (window.confirm("Are you sure you want to delete this note?")) {
       notesContext?.deleteNote(note.id);
+      onClose();
     }
   };
 
@@ -297,10 +297,10 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   }
 
   return (
-    <div ref={editorRef} className="h-full flex flex-col bg-card text-card-foreground">
+    <div className="h-full flex flex-col bg-card text-card-foreground">
       <header className="flex items-center p-2 pr-4 border-b h-14 shrink-0">
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" onClick={() => window.history.back()}>
+          <Button variant="ghost" size="icon" onClick={onClose}>
             <ChevronLeft />
           </Button>
           <span className="font-semibold">Notes</span>
@@ -338,7 +338,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
       </header>
       
       <div className="flex-1 flex flex-col min-h-0">
-        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4" style={{ paddingBottom: '6rem' }}>
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -359,7 +359,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
           Last updated: {lastUpdated}
         </footer>
 
-        <div className={`w-full ${isKeyboardVisible ? 'fixed bottom-0 left-0 right-0' : 'relative'}`}>
+        <div className="w-full fixed left-0 right-0 transition-all duration-200" style={{bottom: `${bottomInset}px`}}>
             <Sheet open={isTagSheetOpen} onOpenChange={setTagSheetOpen}>
               <SheetTrigger asChild>
                   <button className="hidden">Open Tag Sheet</button>
@@ -406,5 +406,3 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
     </div>
   );
 }
-
-    

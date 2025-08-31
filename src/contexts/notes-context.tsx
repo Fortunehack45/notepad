@@ -11,7 +11,7 @@ interface NotesContextType {
   createNote: (noteData?: Partial<Note>) => string;
   updateNote: (noteData: Partial<Note> & { id: string }) => void;
   deleteNote: (noteId: string) => void;
-  createFolder: (folderData: Partial<Folder>) => void;
+  createFolder: (folderData?: Partial<Folder>) => void;
   // ... other actions
 }
 
@@ -19,8 +19,14 @@ export const NotesContext = createContext<NotesContextType | null>(null);
 
 const useLocalStorage = <T,>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] => {
   const [storedValue, setStoredValue] = useState<T>(() => initialValue);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
     try {
       const item = window.localStorage.getItem(key);
       if (item) {
@@ -33,10 +39,11 @@ const useLocalStorage = <T,>(key: string, initialValue: T): [T, React.Dispatch<R
       console.error(error);
       setStoredValue(initialValue);
     }
-  }, [key, initialValue]);
+  }, [key, initialValue, isMounted]);
 
 
   const setValue: React.Dispatch<React.SetStateAction<T>> = (value) => {
+    if(!isMounted) return;
     try {
       const valueToStore = value instanceof Function ? value(storedValue) : value;
       setStoredValue(valueToStore);
@@ -91,12 +98,15 @@ export const NotesProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const createFolder = (folderData: Partial<Folder> = {}) => {
-    const newFolder: Folder = {
-      id: crypto.randomUUID(),
-      name: "New Folder",
-      ...folderData,
-    };
-    setFolders((prevFolders) => [...prevFolders, newFolder]);
+    const folderName = prompt("Enter folder name", "New Folder");
+    if (folderName) {
+        const newFolder: Folder = {
+          id: crypto.randomUUID(),
+          name: folderName,
+          ...folderData,
+        };
+        setFolders((prevFolders) => [...prevFolders, newFolder]);
+    }
   };
 
   const value = {

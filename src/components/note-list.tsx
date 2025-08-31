@@ -7,6 +7,7 @@ import { NotesContext } from "@/contexts/notes-context";
 import { format } from "date-fns";
 import { type Note } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import Link from 'next/link';
 
 type NoteListProps = {
   onNoteSelect: (id: string) => void;
@@ -87,10 +88,12 @@ export function NoteList({ onNoteSelect }: NoteListProps) {
   return (
     <div className="p-4 space-y-4">
       <header className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-            <h1 className="text-4xl font-bold">Notes</h1>
-            <ChevronDown className="h-6 w-6 text-muted-foreground" />
-        </div>
+        <Link href="/folders">
+            <div className="flex items-center gap-2 cursor-pointer">
+                <h1 className="text-4xl font-bold">Notes</h1>
+                <ChevronDown className="h-6 w-6 text-muted-foreground" />
+            </div>
+        </Link>
         <div className="flex items-center gap-2 rounded-full bg-secondary p-1">
             <button onClick={() => setViewMode('list')} className={cn("p-2 rounded-full", {"bg-background text-primary": viewMode === 'list', "text-muted-foreground": viewMode !== 'list'})}>
                 <List className="h-5 w-5" />

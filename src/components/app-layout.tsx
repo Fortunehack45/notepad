@@ -48,7 +48,7 @@ export default function AppLayout() {
       </div>
 
       <Dialog open={!!activeNote} onOpenChange={(isOpen) => !isOpen && handleNoteSelect(null)}>
-        <DialogContent className="w-full h-full max-w-none sm:max-w-none sm:h-full flex flex-col p-0 gap-0">
+        <DialogContent className="w-full h-full max-w-none sm:max-w-none sm:h-full flex flex-col p-0 gap-0 border-0">
           <VisuallyHidden>
             <DialogTitle>Edit Note</DialogTitle>
           </VisuallyHidden>
@@ -58,6 +58,7 @@ export default function AppLayout() {
               note={activeNote}
               onUpdate={handleNoteUpdate}
               allTags={tags}
+              onClose={() => handleNoteSelect(null)}
             />
           )}
         </DialogContent>
