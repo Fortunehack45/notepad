@@ -281,7 +281,7 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
             <div className="bg-card border-t p-2">
                 <div className="flex items-center overflow-x-auto">
                     <div className="flex items-center gap-2 px-2">
-                        <Button variant="ghost" size="icon"><Sparkles className="w-5 h-5" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => setTagSheetOpen(true)}><Sparkles className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon"><Type className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon"><Camera className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon"><CheckSquare className="w-5 h-5" /></Button>
@@ -336,3 +336,5 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
     </div>
   );
 }
+
+    
