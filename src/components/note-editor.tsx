@@ -8,7 +8,6 @@ import {
   Italic,
   Underline,
   List,
-  ListOrdered,
   Heading1,
   Heading2,
   Heading3,
@@ -25,6 +24,13 @@ import {
   Redo,
   MoreVertical,
   Tags,
+  Strikethrough,
+  Camera,
+  CheckSquare,
+  Paperclip,
+  Mic,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,41 +48,87 @@ interface NoteEditorProps {
   allTags: Tag[];
 }
 
+const AiIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg {...props} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" strokeWidth="2"/>
+        <path d="M12 7V17M9 12H15" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+        <path d="M7 17V12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    </svg>
+);
+
+const AaIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg {...props} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12.25 19H14.75L9.5 5H7L1.75 19H4.25L5.45 15.6H11.05L12.25 19ZM8.25 7.4L10.1 13.6H6.4L8.25 7.4Z" fill="currentColor"/>
+        <path d="M16 7H21V9H18.5V17H16.5V9H14V7H16Z" fill="currentColor"/>
+    </svg>
+);
+
 const RichTextToolbar = ({ onCommand, onSuggestTags, isSuggestingTags, onTagsClick }: { onCommand: (command: string, value?: string) => void, onSuggestTags: () => void, isSuggestingTags: boolean, onTagsClick: () => void }) => {
-  const tools = [
+  const [showSecondRow, setShowSecondRow] = useState(true);
+
+  const primaryTools = [
+      { id: 'ai', icon: AiIcon, tooltip: "AI Tools" },
+      { id: 'format', icon: AaIcon, tooltip: "Formatting" },
+      { id: 'camera', icon: Camera, tooltip: "Insert Image" },
+      { id: 'checkbox', icon: CheckSquare, tooltip: "Insert Checkbox" },
+      { id: 'attach', icon: Paperclip, tooltip: "Attach File" },
+  ];
+
+  const secondaryTools = [
+    { command: "strikethrough", icon: Strikethrough, tooltip: "Strikethrough" },
     { command: "bold", icon: Bold, tooltip: "Bold" },
     { command: "italic", icon: Italic, tooltip: "Italic" },
     { command: "underline", icon: Underline, tooltip: "Underline" },
+    { command: "insertUnorderedList", icon: List, tooltip: "Bullet List" },
     { command: "formatBlock", value: "h1", icon: Heading1, tooltip: "Heading 1" },
     { command: "formatBlock", value: "h2", icon: Heading2, tooltip: "Heading 2" },
     { command: "formatBlock", value: "p", icon: Heading3, tooltip: "Paragraph" },
-    { command: "insertUnorderedList", icon: List, tooltip: "Bullet List" },
-    { command: "insertOrderedList", icon: ListOrdered, tooltip: "Numbered List" },
+    { id: 'tags', icon: Tags, tooltip: 'Tags', onClick: onTagsClick },
+    { id: 'suggest', icon: Sparkles, tooltip: 'Suggest Tags', onClick: onSuggestTags, disabled: isSuggestingTags },
+    { id: 'mic', icon: Mic, tooltip: 'Voice note' }
   ];
 
+  const handlePrimaryClick = (id: string) => {
+    // Placeholder for actions
+    console.log(`${id} clicked`);
+  }
+
   return (
-    <div className="flex items-center gap-1 flex-wrap p-2 border-t bg-background">
-      <Button variant="ghost" size="icon" onClick={onSuggestTags} disabled={isSuggestingTags}>
-        {isSuggestingTags ? <Loader className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-      </Button>
-      <Button variant="ghost" size="icon" onClick={onTagsClick}>
-        <Tags className="h-4 w-4" />
-      </Button>
-      <Separator orientation="vertical" className="h-6 mx-1" />
-      {tools.map((tool) => (
-        <Button
-          key={tool.tooltip}
-          variant="ghost"
-          size="icon"
-          onMouseDown={(e) => {
-            e.preventDefault();
-            onCommand(tool.command, tool.value);
-          }}
-          aria-label={tool.tooltip}
-        >
-          <tool.icon className="h-4 w-4" />
-        </Button>
-      ))}
+    <div className="flex flex-col bg-card border-t">
+        <div className="flex items-center justify-around p-2">
+            {primaryTools.map(tool => (
+                <Button key={tool.id} variant="ghost" size="icon" onClick={() => handlePrimaryClick(tool.id)} aria-label={tool.tooltip}>
+                    <tool.icon className="h-6 w-6" />
+                </Button>
+            ))}
+            <Button variant="ghost" size="icon" onClick={() => setShowSecondRow(!showSecondRow)}>
+                {showSecondRow ? <ChevronDown className="h-6 w-6" /> : <ChevronUp className="h-6 w-6" />}
+            </Button>
+        </div>
+        {showSecondRow && (
+            <div className="flex items-center gap-1 flex-wrap p-2 overflow-x-auto">
+                 {secondaryTools.map((tool) => (
+                    <Button
+                    key={tool.tooltip}
+                    variant="ghost"
+                    size="icon"
+                    disabled={'disabled' in tool && tool.disabled}
+                    onMouseDown={(e) => {
+                        e.preventDefault();
+                        if ('command' in tool) {
+                            onCommand(tool.command, tool.value);
+                        }
+                        if ('onClick' in tool && tool.onClick) {
+                            tool.onClick();
+                        }
+                    }}
+                    aria-label={tool.tooltip}
+                    >
+                    {isSuggestingTags && tool.id === 'suggest' ? <Loader className="h-4 w-4 animate-spin" /> : <tool.icon className="h-4 w-4" />}
+                    </Button>
+                ))}
+            </div>
+        )}
     </div>
   );
 };
@@ -140,20 +192,18 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   useEffect(() => {
-    const editorNode = editorRef.current;
-    if (!editorNode) return;
+    const checkKeyboard = () => {
+      if (window.visualViewport) {
+        const { height } = window.visualViewport;
+        const keyboardVisible = height < window.innerHeight - 150;
+        setIsKeyboardVisible(keyboardVisible);
+      }
+    };
 
-    let initialHeight = editorNode.offsetHeight;
-    const resizeObserver = new ResizeObserver(() => {
-        if(editorNode.offsetHeight < initialHeight - 100) {
-            setIsKeyboardVisible(true)
-        } else {
-            setIsKeyboardVisible(false)
-        }
-    });
+    window.visualViewport?.addEventListener('resize', checkKeyboard);
+    checkKeyboard();
 
-    resizeObserver.observe(editorNode);
-    return () => resizeObserver.disconnect();
+    return () => window.visualViewport?.removeEventListener('resize', checkKeyboard);
   }, []);
 
   useEffect(() => {
@@ -309,7 +359,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
           Last updated: {lastUpdated}
         </footer>
 
-        <div className={`bottom-0 left-0 right-0 w-full ${isKeyboardVisible ? 'fixed' : 'relative'}`}>
+        <div className={`w-full ${isKeyboardVisible ? 'fixed bottom-0 left-0 right-0' : 'relative'}`}>
             <Sheet open={isTagSheetOpen} onOpenChange={setTagSheetOpen}>
               <SheetTrigger asChild>
                   <button className="hidden">Open Tag Sheet</button>
@@ -329,6 +379,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
                       <>
                       {suggestedTags.length > 0 && (
                           <div className="flex flex-wrap gap-2">
+                            <p className="text-sm text-muted-foreground w-full mb-2">Suggestions</p>
                           {suggestedTags.map((tag) => (
                               <Button key={tag} size="sm" variant="outline" onClick={() => addSuggestedTag(tag)}>
                               {tag}
@@ -345,10 +396,15 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
               onCommand={handleCommand}
               onSuggestTags={handleSuggestTags}
               isSuggestingTags={isSuggestingTags}
-              onTagsClick={() => setTagSheetOpen(true)}
+              onTagsClick={() => {
+                handleSuggestTags();
+                setTagSheetOpen(true);
+              }}
             />
         </div>
       </div>
     </div>
   );
 }
+
+    
