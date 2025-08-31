@@ -4,16 +4,17 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ListFilter, Search, X, Clock } from "lucide-react";
+import { ListFilter, Search, X, Clock, ChevronUp, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 const initialTasks = [
   { id: 1, text: "Create a Task", completed: false },
   { id: 2, text: "Tap to Edit", completed: false },
-  { id: 3, text: "Happy", completed: false },
-  { id: 4, text: "Welcome to Tasks", completed: false },
+  { id: 3, text: "Happy", completed: true },
+  { id: 4, text: "Welcome to Tasks", completed: true },
 ];
 
 interface Task {
@@ -27,6 +28,7 @@ export default function TasksPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [isAddingTask, setIsAddingTask] = useState(false);
     const [newTaskText, setNewTaskText] = useState("");
+    const [showCompleted, setShowCompleted] = useState(true);
 
     useEffect(() => {
         const handleCreateTask = () => setIsAddingTask(true);
@@ -60,6 +62,9 @@ export default function TasksPage() {
         task.text.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
+    const incompleteTasks = filteredTasks.filter(task => !task.completed);
+    const completedTasks = filteredTasks.filter(task => task.completed);
+
     return (
         <div className="flex flex-col h-full bg-background text-foreground overflow-hidden">
             <div className="flex-shrink-0 p-4 md:p-6">
@@ -87,9 +92,9 @@ export default function TasksPage() {
             
             <div className="flex-1 overflow-y-auto px-4 md:px-6 py-6 space-y-4">
                 <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">To Be Completed</h2>
-                {filteredTasks.map((task) => (
+                {incompleteTasks.map((task) => (
                     <Card key={task.id} className="bg-secondary/50 rounded-xl border-none">
-                        <div className="p-4 flex items-center">
+                        <CardContent className="p-4 flex items-center">
                             <Checkbox 
                                 id={`task-${task.id}`}
                                 checked={task.completed}
@@ -97,9 +102,43 @@ export default function TasksPage() {
                                 className="h-6 w-6 rounded-full"
                             />
                             <label htmlFor={`task-${task.id}`} className="ml-4 text-base">{task.text}</label>
-                        </div>
+                        </CardContent>
                     </Card>
                 ))}
+
+                {completedTasks.length > 0 && (
+                    <div className="pt-6">
+                        <button className="flex justify-between items-center w-full mb-4" onClick={() => setShowCompleted(!showCompleted)}>
+                            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Completed</h2>
+                            {showCompleted ? <ChevronUp className="h-5 w-5 text-muted-foreground" /> : <ChevronDown className="h-5 w-5 text-muted-foreground" />}
+                        </button>
+                        
+                        <AnimatePresence>
+                        {showCompleted && (
+                            <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                className="overflow-hidden space-y-4"
+                            >
+                                {completedTasks.map((task) => (
+                                    <Card key={task.id} className="bg-secondary/50 rounded-xl border-none">
+                                        <CardContent className="p-4 flex items-center">
+                                            <Checkbox 
+                                                id={`task-${task.id}`}
+                                                checked={task.completed}
+                                                onCheckedChange={() => handleToggleTask(task.id)} 
+                                                className="h-6 w-6 rounded-full"
+                                            />
+                                            <label htmlFor={`task-${task.id}`} className="ml-4 text-base text-muted-foreground line-through">{task.text}</label>
+                                        </CardContent>
+                                    </Card>
+                                ))}
+                            </motion.div>
+                        )}
+                        </AnimatePresence>
+                    </div>
+                )}
             </div>
 
             <AnimatePresence>
