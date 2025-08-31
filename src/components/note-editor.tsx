@@ -16,6 +16,7 @@ import {
   Undo,
   Redo,
   MoreVertical,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -212,15 +213,15 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
         <div className="flex-1" />
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" onMouseDown={(e) => { e.preventDefault(); handleCommand('undo'); }}>
-            <Undo className="h-4 w-4" />
+            <Undo className="h-5 w-5" />
           </Button>
           <Button variant="ghost" size="icon" onMouseDown={(e) => { e.preventDefault(); handleCommand('redo'); }}>
-            <Redo className="h-4 w-4" />
+            <Redo className="h-5 w-5" />
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
-                <MoreVertical className="h-4 w-4" />
+                <MoreVertical className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -238,6 +239,9 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+           <Button variant="ghost" size="icon" onClick={onClose}>
+            <Check className="h-5 w-5" />
+          </Button>
         </div>
       </header>
       
