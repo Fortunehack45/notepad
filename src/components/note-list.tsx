@@ -114,7 +114,7 @@ export function NoteList({ onNoteSelect }: NoteListProps) {
 
   return (
     <div className="p-4 md:p-6 h-full flex flex-col">
-      <header className="flex items-center justify-between flex-shrink-0">
+      <header className="flex items-center justify-between flex-shrink-0 h-14">
         <h1 className="text-2xl font-bold">Notes</h1>
         <div className="flex items-center gap-2 rounded-lg bg-secondary p-1">
           <button onClick={() => setViewMode('list')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'list', "text-muted-foreground": viewMode !== 'list'})}>
