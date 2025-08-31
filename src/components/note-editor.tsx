@@ -30,7 +30,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { suggestTags } from "@/ai/flows/suggest-tags";
@@ -230,7 +229,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   }
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-card text-card-foreground">
+    <div className="h-full flex flex-col bg-card text-card-foreground">
       <header className="flex items-center p-2 pr-4 border-b h-14 shrink-0">
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" onClick={() => window.history.back()}>
@@ -287,49 +286,53 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
             data-placeholder="Note something down"
           />
         </div>
-        <div className="sticky bottom-0">
-            <Sheet open={isTagSheetOpen} onOpenChange={setTagSheetOpen}>
-            <SheetTrigger asChild>
-                <button className="hidden">Open Tag Sheet</button>
-            </SheetTrigger>
-            <SheetContent side="bottom" className="rounded-t-lg">
-                <SheetHeader>
-                <SheetTitle>Tags</SheetTitle>
-                </SheetHeader>
-                <div className="py-4">
-                <TagInput tags={tags} setTags={setTags} />
-                <Separator className="my-4" />
-                {isSuggestingTags ? (
-                    <div className="flex justify-center">
-                    <Loader className="h-6 w-6 animate-spin" />
-                    </div>
-                ) : (
-                    <>
-                    {suggestedTags.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                        {suggestedTags.map((tag) => (
-                            <Button key={tag} size="sm" variant="outline" onClick={() => addSuggestedTag(tag)}>
-                            {tag}
-                            </Button>
-                        ))}
-                        </div>
-                    )}
-                    </>
-                )}
-                </div>
-            </SheetContent>
-            </Sheet>
-            <RichTextToolbar 
-            onCommand={handleCommand}
-            onSuggestTags={handleSuggestTags}
-            isSuggestingTags={isSuggestingTags}
-            onTagsClick={() => setTagSheetOpen(true)}
-            />
-        </div>
+        
         <footer className="shrink-0 text-xs text-muted-foreground p-2 text-center border-t">
           Last updated: {lastUpdated}
         </footer>
+
+        <div className="mt-auto">
+            <Sheet open={isTagSheetOpen} onOpenChange={setTagSheetOpen}>
+              <SheetTrigger asChild>
+                  <button className="hidden">Open Tag Sheet</button>
+              </SheetTrigger>
+              <SheetContent side="bottom" className="rounded-t-lg">
+                  <SheetHeader>
+                  <SheetTitle>Tags</SheetTitle>
+                  </SheetHeader>
+                  <div className="py-4">
+                  <TagInput tags={tags} setTags={setTags} />
+                  <Separator className="my-4" />
+                  {isSuggestingTags ? (
+                      <div className="flex justify-center">
+                      <Loader className="h-6 w-6 animate-spin" />
+                      </div>
+                  ) : (
+                      <>
+                      {suggestedTags.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                          {suggestedTags.map((tag) => (
+                              <Button key={tag} size="sm" variant="outline" onClick={() => addSuggestedTag(tag)}>
+                              {tag}
+                              </Button>
+                          ))}
+                          </div>
+                      )}
+                      </>
+                  )}
+                  </div>
+              </SheetContent>
+            </Sheet>
+            <RichTextToolbar 
+              onCommand={handleCommand}
+              onSuggestTags={handleSuggestTags}
+              isSuggestingTags={isSuggestingTags}
+              onTagsClick={() => setTagSheetOpen(true)}
+            />
+        </div>
       </div>
     </div>
   );
 }
+
+    
