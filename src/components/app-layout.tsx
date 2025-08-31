@@ -52,9 +52,9 @@ export default function AppLayout() {
 
   return (
     <>
-      <div className="flex flex-col h-screen">
+      <div className="flex flex-col h-full">
         <main className="flex-1 overflow-y-auto">
-          <NoteList onNoteSelect={handleNoteSelect} onCreateNote={handleCreateNote} />
+          <NoteList onNoteSelect={handleNoteSelect} />
         </main>
       </div>
 

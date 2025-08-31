@@ -2,7 +2,7 @@
 
 import React, { useContext, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Search, List, LayoutGrid, Rows, ChevronDown, Plus } from "lucide-react";
+import { Search, List, LayoutGrid, Rows, ChevronDown } from "lucide-react";
 import { NotesContext } from "@/contexts/notes-context";
 import { format } from "date-fns";
 import { type Note } from "@/lib/types";
@@ -11,11 +11,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { EmptyState } from "./empty-state";
 
 
 type NoteListProps = {
   onNoteSelect: (id: string) => void;
-  onCreateNote: () => void;
 };
 
 type ViewMode = "list" | "grid" | "detail";
@@ -60,18 +60,32 @@ const NoteCard = ({ note, viewMode, onNoteSelect }: { note: Note, viewMode: View
     )
 }
 
-export function NoteList({ onNoteSelect, onCreateNote }: NoteListProps) {
+export function NoteList({ onNoteSelect }: NoteListProps) {
   const context = useContext(NotesContext);
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("list");
 
+  const { notes, createNote } = context || {};
+
+  React.useEffect(() => {
+    const handleCreateNote = () => {
+        if (createNote) {
+            const newNoteId = createNote();
+            onNoteSelect(newNoteId);
+        }
+    }
+    window.addEventListener('create-note', handleCreateNote);
+    return () => window.removeEventListener('create-note', handleCreateNote);
+  }, [createNote, onNoteSelect]);
+
+
   const groupedNotes = useMemo(() => {
-    if (!context) return {};
-    let notes = context.notes.filter((note) => !note.isArchived);
+    if (!notes) return {};
+    let filteredNotes = notes.filter((note) => !note.isArchived);
 
     if (searchQuery) {
       const lowercasedQuery = searchQuery.toLowerCase();
-      notes = notes.filter(
+      filteredNotes = filteredNotes.filter(
         (note) =>
           note.title.toLowerCase().includes(lowercasedQuery) ||
           note.content.toLowerCase().includes(lowercasedQuery) ||
@@ -79,9 +93,9 @@ export function NoteList({ onNoteSelect, onCreateNote }: NoteListProps) {
       );
     }
     
-    notes.sort((a, b) => b.updatedAt - a.updatedAt);
+    filteredNotes.sort((a, b) => b.updatedAt - a.updatedAt);
 
-    return notes.reduce((acc, note) => {
+    return filteredNotes.reduce((acc, note) => {
       const month = format(new Date(note.updatedAt), "MMMM yyyy");
       if (!acc[month]) {
         acc[month] = [];
@@ -90,18 +104,17 @@ export function NoteList({ onNoteSelect, onCreateNote }: NoteListProps) {
       return acc;
     }, {} as Record<string, Note[]>);
 
-  }, [context, searchQuery]);
+  }, [notes, searchQuery]);
 
   if (!context) return null;
   
+  const hasNotes = notes && Object.keys(notes).length > 0;
+  const hasSearchResults = Object.keys(groupedNotes).length > 0;
+
   return (
-    <div className="p-4 md:p-6 space-y-4">
+    <div className="p-4 md:p-6 space-y-4 h-full flex flex-col">
       <header className="flex items-center justify-between">
-        <Button variant="ghost" asChild className="text-2xl font-bold p-0 h-auto">
-          <Link href="/folders">
-            Notes <ChevronDown className="ml-1 h-5 w-5" />
-          </Link>
-        </Button>
+        <h1 className="text-2xl font-bold">Notes</h1>
         <div className="flex items-center gap-2 rounded-lg bg-secondary p-1">
           <button onClick={() => setViewMode('list')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'list', "text-muted-foreground": viewMode !== 'list'})}>
               <List className="h-5 w-5" />
@@ -124,26 +137,30 @@ export function NoteList({ onNoteSelect, onCreateNote }: NoteListProps) {
         />
       </div>
 
-      <div className="space-y-8">
-        {Object.entries(groupedNotes).map(([month, notes]) => (
-          <div key={month}>
-            <h2 className="font-semibold text-lg mb-4 px-2">{month}</h2>
-            <div className={cn({
-                "space-y-3": viewMode !== 'grid',
-                "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4": viewMode === 'grid',
-            })}>
-              {notes.map((note) => (
-                <NoteCard key={note.id} note={note} viewMode={viewMode} onNoteSelect={onNoteSelect} />
-              ))}
+      {hasSearchResults ? (
+        <div className="space-y-8 flex-1 overflow-y-auto">
+            {Object.entries(groupedNotes).map(([month, notes]) => (
+            <div key={month}>
+                <h2 className="font-semibold text-lg mb-4 px-2">{month}</h2>
+                <div className={cn({
+                    "space-y-3": viewMode !== 'grid',
+                    "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4": viewMode === 'grid',
+                })}>
+                {notes.map((note) => (
+                    <NoteCard key={note.id} note={note} viewMode={viewMode} onNoteSelect={onNoteSelect} />
+                ))}
+                </div>
             </div>
-          </div>
-        ))}
-      </div>
-      <div className="fixed bottom-6 right-6">
-        <Button size="icon" className="w-14 h-14 rounded-full shadow-lg" onClick={onCreateNote}>
-            <Plus className="h-7 w-7" />
-        </Button>
-      </div>
+            ))}
+        </div>
+      ) : (
+        <div className="flex-1 flex items-center justify-center">
+            <EmptyState 
+                title={hasNotes ? "No results found" : "No notes yet"}
+                description={hasNotes ? "Try a different search query." : "Create your first note to get started."}
+            />
+        </div>
+      )}
     </div>
   );
 }

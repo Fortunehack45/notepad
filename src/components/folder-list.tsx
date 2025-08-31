@@ -5,9 +5,12 @@ import { NotesContext } from "@/contexts/notes-context";
 import { Button } from "@/components/ui/button";
 import { FileText, Trash2, Folder as FolderIcon, Lock, Plus, ChevronLeft } from "lucide-react";
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from "@/lib/utils";
 
-export function FolderList() {
+export default function FolderList() {
   const context = useContext(NotesContext);
+  const pathname = usePathname();
 
   if (!context) {
     return null; // or a loading spinner
@@ -20,31 +23,29 @@ export function FolderList() {
   const recentlyDeletedCount = notes.filter(note => note.isArchived).length;
 
 
+  const mainItems = [
+    { href: '/', icon: FileText, label: 'All Notes', count: allNotesCount },
+    { href: '/deleted', icon: Trash2, label: 'Recently Deleted', count: recentlyDeletedCount },
+    { href: '/locked', icon: Lock, label: 'Locked Notes', count: lockedNotesCount },
+  ];
+
   return (
     <div className="p-4 bg-background text-foreground h-full flex flex-col">
         <header className="flex items-center mb-4 h-14">
-            <Button variant="ghost" size="icon" asChild>
-                <Link href="/">
-                    <ChevronLeft />
-                </Link>
-            </Button>
             <h1 className="text-2xl font-bold ml-2">Folders</h1>
         </header>
 
         <div className="space-y-4 flex-1 overflow-y-auto">
             <div className="space-y-1">
-                 <Button variant="ghost" className="w-full justify-start text-base h-12">
-                    <FileText className="mr-4 h-5 w-5" /> All Notes
-                    <span className="ml-auto text-sm text-muted-foreground">{allNotesCount}</span>
-                </Button>
-                <Button variant="ghost" className="w-full justify-start text-base h-12">
-                    <Trash2 className="mr-4 h-5 w-5" /> Recently Deleted
-                    <span className="ml-auto text-sm text-muted-foreground">{recentlyDeletedCount}</span>
-                </Button>
-                 <Button variant="ghost" className="w-full justify-start text-base h-12">
-                    <Lock className="mr-4 h-5 w-5" /> Locked Notes
-                    <span className="ml-auto text-sm text-muted-foreground">{lockedNotesCount}</span>
-                </Button>
+                {mainItems.map(item => (
+                    <Button variant="ghost" className="w-full justify-start text-base h-12" key={item.href} asChild>
+                        <Link href={item.href}>
+                            <item.icon className={cn("mr-4 h-5 w-5", { "text-primary": pathname === item.href })} />
+                            {item.label}
+                            <span className="ml-auto text-sm text-muted-foreground">{item.count}</span>
+                        </Link>
+                    </Button>
+                ))}
             </div>
 
             <div className="space-y-2 pt-4">
