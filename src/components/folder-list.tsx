@@ -65,7 +65,7 @@ export default function FolderList() {
         </div>
 
         <div className="pt-4 border-t">
-            <Button className="w-full h-12 text-base" variant="outline" onClick={() => createFolder()}>
+            <Button className="w-full h-12 text-base" variant="outline" onClick={createFolder}>
                 <Plus className="mr-2 h-5 w-5" />
                 New Folder
             </Button>
