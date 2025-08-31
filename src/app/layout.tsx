@@ -4,7 +4,6 @@ import { Providers } from '@/components/providers';
 import { Toaster } from "@/components/ui/toaster";
 import { Inter } from 'next/font/google'
 import BottomNav from '@/components/bottom-nav';
-import { NotesProvider } from '@/contexts/notes-context';
 
 export const metadata: Metadata = {
   title: 'NoteFlow',
@@ -19,12 +18,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="dark">
-      <body className={`${inter.variable} font-sans antialiased`}>
+    <html lang="en" suppressHydrationWarning className="dark h-full">
+      <body className={`${inter.variable} font-sans antialiased h-full`}>
         <Providers>
-            <div className="md:max-w-4xl md:mx-auto">
-                <div className="relative flex flex-col min-h-screen">
-                    <main className="flex-grow pb-20">{children}</main>
+            <div className="md:max-w-4xl md:mx-auto h-full">
+                <div className="relative flex flex-col h-full">
+                    <main className="flex-1 overflow-y-auto pb-20">{children}</main>
                     <BottomNav />
                 </div>
             </div>
