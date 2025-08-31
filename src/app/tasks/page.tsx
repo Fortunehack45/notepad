@@ -90,7 +90,7 @@ export default function TasksPage() {
                 </div>
             </div>
             
-            <div className="flex-1 overflow-y-auto px-4 md:px-6 py-6">
+            <div className="flex-1 overflow-y-auto px-4 md:px-6 pb-6">
                 <div className="space-y-4">
                     <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">To Be Completed</h2>
                     {incompleteTasks.map((task) => (
