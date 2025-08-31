@@ -17,6 +17,13 @@ import {
   Redo,
   MoreVertical,
   Check,
+  Type,
+  Camera,
+  CheckSquare,
+  PlusSquare,
+  Paperclip,
+  Mic,
+  ListTodo
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -268,6 +275,21 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
         </footer>
 
         <div className="w-full fixed left-0 right-0 transition-all duration-200" style={{bottom: `${bottomInset}px`}}>
+            <div className="bg-card border-t p-2">
+                <div className="flex items-center overflow-x-auto">
+                    <div className="flex items-center gap-2 px-2">
+                        <Button variant="ghost" size="icon"><Sparkles className="w-5 h-5" /></Button>
+                        <Button variant="ghost" size="icon"><Type className="w-5 h-5" /></Button>
+                        <Button variant="ghost" size="icon"><Camera className="w-5 h-5" /></Button>
+                        <Button variant="ghost" size="icon"><CheckSquare className="w-5 h-5" /></Button>
+                        <Button variant="ghost" size="icon"><PlusSquare className="w-5 h-5" /></Button>
+                        <Button variant="ghost" size="icon"><Paperclip className="w-5 h-5" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => setTagSheetOpen(true)}><Badge className="p-1">#</Badge></Button>
+                        <Button variant="ghost" size="icon"><Mic className="w-5 h-5" /></Button>
+                        <Button variant="ghost" size="icon"><ListTodo className="w-5 h-5" /></Button>
+                    </div>
+                </div>
+            </div>
             <Sheet open={isTagSheetOpen} onOpenChange={setTagSheetOpen}>
               <SheetTrigger asChild>
                   <button className="hidden">Open Tag Sheet</button>
@@ -279,15 +301,21 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
                   <div className="py-4">
                   <TagInput tags={tags} setTags={setTags} />
                   <Separator className="my-4" />
+                  <div className="flex justify-between items-center">
+                    <h3 className="text-sm font-medium">Suggestions</h3>
+                    <Button variant="ghost" size="sm" onClick={handleSuggestTags} disabled={isSuggestingTags}>
+                      {isSuggestingTags ? <Loader className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+                      Generate
+                    </Button>
+                  </div>
                   {isSuggestingTags ? (
-                      <div className="flex justify-center">
+                      <div className="flex justify-center mt-2">
                       <Loader className="h-6 w-6 animate-spin" />
                       </div>
                   ) : (
                       <>
                       {suggestedTags.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            <p className="text-sm text-muted-foreground w-full mb-2">Suggestions</p>
+                          <div className="flex flex-wrap gap-2 mt-2">
                           {suggestedTags.map((tag) => (
                               <Button key={tag} size="sm" variant="outline" onClick={() => addSuggestedTag(tag)}>
                               {tag}
