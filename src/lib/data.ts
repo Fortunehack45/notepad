@@ -1,9 +1,9 @@
 import type { Note, Folder, Tag } from "@/lib/types";
 
 export const DEFAULT_FOLDERS: Folder[] = [
-  { id: "work", name: "Work" },
-  { id: "personal", name: "Personal" },
-  { id: "ideas", name: "Ideas" },
+  { id: "work", name: "Work", color: "#4A90E2" },
+  { id: "personal", name: "Personal", color: "#F5A623" },
+  { id: "ideas", name: "Ideas", color: "#7ED321" },
 ];
 
 export const DEFAULT_TAGS: Tag[] = [

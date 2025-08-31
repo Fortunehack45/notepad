@@ -108,15 +108,13 @@ export const NotesProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const createFolder = (folderData: Partial<Folder> = {}) => {
-    const folderName = prompt("Enter folder name", "New Folder");
-    if (folderName) {
-        const newFolder: Folder = {
-          id: crypto.randomUUID(),
-          name: folderName,
-          ...folderData,
-        };
-        setFolders((prevFolders) => [...prevFolders, newFolder]);
-    }
+    const newFolder: Folder = {
+      id: crypto.randomUUID(),
+      name: "New Folder",
+      color: "#4A90E2",
+      ...folderData,
+    };
+    setFolders((prevFolders) => [...prevFolders, newFolder]);
   };
 
   const value = {
