@@ -44,29 +44,31 @@ export default function BottomNav() {
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 h-16 bg-background border-t md:hidden">
-       {showAddButton && (
-         <div className="absolute right-1/2 bottom-8 translate-x-1/2">
-            <Button size="icon" className="w-16 h-16 rounded-full shadow-lg" onClick={onAddClick}>
-                <Plus className="h-8 w-8" />
-            </Button>
-         </div>
-       )}
-      <div className="flex justify-around items-center h-full max-w-md mx-auto">
-        {navItems.map((item) => (
-          <Link
-            href={item.href}
-            key={item.href}
-            className={cn(
-              'flex flex-col items-center justify-center text-muted-foreground w-full h-full',
-              { 'text-primary': pathname === item.href }
-            )}
-          >
-            <item.icon className="h-6 w-6" />
-            <span className="text-xs mt-1">{item.label}</span>
-          </Link>
-        ))}
+    <>
+      <div className="fixed bottom-0 left-0 right-0 h-16 bg-background border-t md:hidden">
+        <div className="flex justify-around items-center h-full max-w-md mx-auto">
+          {navItems.map((item) => (
+            <Link
+              href={item.href}
+              key={item.href}
+              className={cn(
+                'flex flex-col items-center justify-center text-muted-foreground w-full h-full',
+                { 'text-primary': pathname === item.href }
+              )}
+            >
+              <item.icon className="h-6 w-6" />
+              <span className="text-xs mt-1">{item.label}</span>
+            </Link>
+          ))}
+        </div>
       </div>
-    </div>
+      {showAddButton && (
+        <div className="fixed bottom-20 right-4 md:hidden">
+          <Button size="icon" className="w-16 h-16 rounded-full shadow-lg" onClick={onAddClick}>
+              <Plus className="h-8 w-8" />
+          </Button>
+        </div>
+      )}
+    </>
   );
 }
