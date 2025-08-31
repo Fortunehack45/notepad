@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useContext, useMemo, useState } from "react";
@@ -112,8 +113,8 @@ export function NoteList({ onNoteSelect }: NoteListProps) {
   const hasSearchResults = Object.keys(groupedNotes).length > 0;
 
   return (
-    <div className="p-4 md:p-6 space-y-4 h-full flex flex-col">
-      <header className="flex items-center justify-between">
+    <div className="p-4 md:p-6 h-full flex flex-col">
+      <header className="flex items-center justify-between flex-shrink-0">
         <h1 className="text-2xl font-bold">Notes</h1>
         <div className="flex items-center gap-2 rounded-lg bg-secondary p-1">
           <button onClick={() => setViewMode('list')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'list', "text-muted-foreground": viewMode !== 'list'})}>
@@ -127,7 +128,7 @@ export function NoteList({ onNoteSelect }: NoteListProps) {
           </button>
         </div>
       </header>
-      <div className="relative flex-1">
+      <div className="relative pt-4 flex-shrink-0">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input
           placeholder="Search notes..."
@@ -137,30 +138,32 @@ export function NoteList({ onNoteSelect }: NoteListProps) {
         />
       </div>
 
-      {hasSearchResults ? (
-        <div className="space-y-8 flex-1 overflow-y-auto">
-            {Object.entries(groupedNotes).map(([month, notes]) => (
-            <div key={month}>
-                <h2 className="font-semibold text-lg mb-4 px-2">{month}</h2>
-                <div className={cn({
-                    "space-y-3": viewMode !== 'grid',
-                    "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4": viewMode === 'grid',
-                })}>
-                {notes.map((note) => (
-                    <NoteCard key={note.id} note={note} viewMode={viewMode} onNoteSelect={onNoteSelect} />
-                ))}
-                </div>
-            </div>
-            ))}
-        </div>
-      ) : (
-        <div className="flex-1 flex items-center justify-center">
-            <EmptyState 
-                title={hasNotes ? "No results found" : "No notes yet"}
-                description={hasNotes ? "Try a different search query." : "Create your first note to get started."}
-            />
-        </div>
-      )}
+      <div className="flex-1 overflow-y-auto pt-4">
+        {hasSearchResults ? (
+          <div className="space-y-8">
+              {Object.entries(groupedNotes).map(([month, notes]) => (
+              <div key={month}>
+                  <h2 className="font-semibold text-lg mb-4 px-2">{month}</h2>
+                  <div className={cn({
+                      "space-y-3": viewMode !== 'grid',
+                      "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4": viewMode === 'grid',
+                  })}>
+                  {notes.map((note) => (
+                      <NoteCard key={note.id} note={note} viewMode={viewMode} onNoteSelect={onNoteSelect} />
+                  ))}
+                  </div>
+              </div>
+              ))}
+          </div>
+        ) : (
+          <div className="flex-1 flex h-full items-center justify-center">
+              <EmptyState 
+                  title={hasNotes ? "No results found" : "No notes yet"}
+                  description={hasNotes ? "Try a different search query." : "Create your first note to get started."}
+              />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

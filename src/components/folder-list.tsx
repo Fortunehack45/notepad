@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useContext, useState } from "react";
@@ -7,7 +8,7 @@ import { FileText, Trash2, Folder as FolderIcon, Lock, Plus } from "lucide-react
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from "@/lib/utils";
-import NewFolderSheet from "./new-folder-sheet"; // Import the new component
+import NewFolderSheet from "./new-folder-sheet";
 
 export default function FolderList() {
   const context = useContext(NotesContext);
@@ -34,11 +35,11 @@ export default function FolderList() {
   return (
     <>
       <div className="p-4 bg-background text-foreground h-full flex flex-col">
-          <header className="flex items-center mb-4 h-14">
+          <header className="flex items-center mb-4 h-14 flex-shrink-0">
               <h1 className="text-2xl font-bold ml-2">Folders</h1>
           </header>
 
-          <div className="space-y-4 flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto space-y-4">
               <div className="space-y-1">
                   {mainItems.map(item => (
                       <Button variant="ghost" className="w-full justify-start text-base h-12" key={item.href} asChild>
@@ -66,7 +67,7 @@ export default function FolderList() {
               </div>
           </div>
 
-          <div className="pt-4 border-t">
+          <div className="pt-4 border-t flex-shrink-0">
               <Button className="w-full h-12 text-base" variant="outline" onClick={() => setIsNewFolderSheetOpen(true)}>
                   <Plus className="mr-2 h-5 w-5" />
                   New Folder

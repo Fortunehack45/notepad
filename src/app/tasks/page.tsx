@@ -90,21 +90,23 @@ export default function TasksPage() {
                 </div>
             </div>
             
-            <div className="flex-1 overflow-y-auto px-4 md:px-6 py-6 space-y-4">
-                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">To Be Completed</h2>
-                {incompleteTasks.map((task) => (
-                    <Card key={task.id} className="bg-secondary/50 rounded-xl border-none">
-                        <CardContent className="p-4 flex items-center">
-                            <Checkbox 
-                                id={`task-${task.id}`}
-                                checked={task.completed}
-                                onCheckedChange={() => handleToggleTask(task.id)} 
-                                className="h-6 w-6 rounded-full"
-                            />
-                            <label htmlFor={`task-${task.id}`} className="ml-4 text-base">{task.text}</label>
-                        </CardContent>
-                    </Card>
-                ))}
+            <div className="flex-1 overflow-y-auto px-4 md:px-6 py-6">
+                <div className="space-y-4">
+                    <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">To Be Completed</h2>
+                    {incompleteTasks.map((task) => (
+                        <Card key={task.id} className="bg-secondary/50 rounded-xl border-none">
+                            <CardContent className="p-4 flex items-center">
+                                <Checkbox 
+                                    id={`task-${task.id}`}
+                                    checked={task.completed}
+                                    onCheckedChange={() => handleToggleTask(task.id)} 
+                                    className="h-6 w-6 rounded-full"
+                                />
+                                <label htmlFor={`task-${task.id}`} className="ml-4 text-base">{task.text}</label>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
 
                 {completedTasks.length > 0 && (
                     <div className="pt-6">
