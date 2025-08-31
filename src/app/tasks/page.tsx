@@ -12,8 +12,6 @@ import { cn } from "@/lib/utils";
 
 const initialTasks: Task[] = [
   { id: Date.now(), text: "Welcome to your new task list!", completed: false },
-  { id: Date.now() + 1, text: "Click the '+' to add a new task.", completed: false },
-  { id: Date.now() + 2, text: "Check this off to complete it.", completed: false },
 ];
 
 interface Task {
@@ -106,8 +104,8 @@ export default function TasksPage() {
 
     return (
         <div className="flex flex-col h-full bg-background text-foreground">
-            <div className="flex-shrink-0 p-4 md:p-6">
-                <header className="flex items-center justify-between h-14">
+            <header className="flex-shrink-0 p-4 md:p-6">
+                <div className="flex items-center justify-between h-14">
                     <h1 className="text-3xl font-bold">Tasks</h1>
                     <div className="flex items-center gap-2">
                         <Button variant="ghost" size="icon">
@@ -117,7 +115,7 @@ export default function TasksPage() {
                             <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.77 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"></path></svg>
                         </Button>
                     </div>
-                </header>
+                </div>
                 <div className="relative mt-4">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input 
@@ -127,7 +125,7 @@ export default function TasksPage() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
                 </div>
-            </div>
+            </header>
             
             <div className="flex-1 overflow-y-auto px-4 md:px-6">
                 <div className="pb-4">
