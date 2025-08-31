@@ -101,19 +101,22 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
   const [bottomInset, setBottomInset] = useState(0);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.visualViewport) {
-      const viewport = window.visualViewport;
-      
-      const resizeHandler = () => {
-        const inset = window.innerHeight - viewport.height;
-        setBottomInset(inset > 100 ? inset : 0);
-      };
+    const visualViewport = window.visualViewport;
+    if (!visualViewport) return;
 
-      viewport.addEventListener('resize', resizeHandler);
-      resizeHandler(); // Initial call
+    const resizeHandler = () => {
+        // We get the inset from the bottom of the viewport.
+        // This is the space taken by on-screen-keyboards or other browser UI.
+        const inset = window.innerHeight - visualViewport.height;
+        setBottomInset(inset);
+    };
 
-      return () => viewport.removeEventListener('resize', resizeHandler);
-    }
+    visualViewport.addEventListener('resize', resizeHandler);
+    resizeHandler();
+
+    return () => {
+        visualViewport.removeEventListener('resize', resizeHandler);
+    };
   }, []);
 
 
