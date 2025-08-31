@@ -2,16 +2,20 @@
 
 import React, { useContext, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Search, List, LayoutGrid, Rows } from "lucide-react";
+import { Search, List, LayoutGrid, Rows, ChevronDown, Plus } from "lucide-react";
 import { NotesContext } from "@/contexts/notes-context";
 import { format } from "date-fns";
 import { type Note } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+
 
 type NoteListProps = {
   onNoteSelect: (id: string) => void;
+  onCreateNote: () => void;
 };
 
 type ViewMode = "list" | "grid" | "detail";
@@ -56,7 +60,7 @@ const NoteCard = ({ note, viewMode, onNoteSelect }: { note: Note, viewMode: View
     )
 }
 
-export function NoteList({ onNoteSelect }: NoteListProps) {
+export function NoteList({ onNoteSelect, onCreateNote }: NoteListProps) {
   const context = useContext(NotesContext);
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("list");
@@ -92,27 +96,32 @@ export function NoteList({ onNoteSelect }: NoteListProps) {
   
   return (
     <div className="p-4 md:p-6 space-y-4">
-      <div className="flex flex-col md:flex-row md:items-center gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input
-            placeholder="Search notes..."
-            className="pl-10 h-11 w-full bg-secondary border-none focus-visible:ring-primary"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+      <header className="flex items-center justify-between">
+        <Button variant="ghost" asChild className="text-2xl font-bold p-0 h-auto">
+          <Link href="/folders">
+            Notes <ChevronDown className="ml-1 h-5 w-5" />
+          </Link>
+        </Button>
         <div className="flex items-center gap-2 rounded-lg bg-secondary p-1">
-            <button onClick={() => setViewMode('list')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'list', "text-muted-foreground": viewMode !== 'list'})}>
-                <List className="h-5 w-5" />
-            </button>
-            <button onClick={() => setViewMode('grid')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'grid', "text-muted-foreground": viewMode !== 'grid'})}>
-                <LayoutGrid className="h-5 w-5" />
-            </button>
-            <button onClick={() => setViewMode('detail')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'detail', "text-muted-foreground": viewMode !== 'detail'})}>
-                <Rows className="h-5 w-5" />
-            </button>
+          <button onClick={() => setViewMode('list')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'list', "text-muted-foreground": viewMode !== 'list'})}>
+              <List className="h-5 w-5" />
+          </button>
+          <button onClick={() => setViewMode('grid')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'grid', "text-muted-foreground": viewMode !== 'grid'})}>
+              <LayoutGrid className="h-5 w-5" />
+          </button>
+          <button onClick={() => setViewMode('detail')} className={cn("p-2 rounded-md", {"bg-background text-primary shadow-sm": viewMode === 'detail', "text-muted-foreground": viewMode !== 'detail'})}>
+              <Rows className="h-5 w-5" />
+          </button>
         </div>
+      </header>
+      <div className="relative flex-1">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <Input
+          placeholder="Search notes..."
+          className="pl-10 h-11 w-full bg-secondary border-none focus-visible:ring-primary"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
       </div>
 
       <div className="space-y-8">
@@ -129,6 +138,11 @@ export function NoteList({ onNoteSelect }: NoteListProps) {
             </div>
           </div>
         ))}
+      </div>
+      <div className="fixed bottom-6 right-6">
+        <Button size="icon" className="w-14 h-14 rounded-full shadow-lg" onClick={onCreateNote}>
+            <Plus className="h-7 w-7" />
+        </Button>
       </div>
     </div>
   );

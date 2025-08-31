@@ -200,6 +200,8 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
       };
 
       viewport.addEventListener('resize', resizeHandler);
+      resizeHandler(); // Initial call
+
       return () => viewport.removeEventListener('resize', resizeHandler);
     }
   }, []);
