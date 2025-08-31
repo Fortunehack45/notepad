@@ -95,7 +95,7 @@ export default function TasksPage() {
             </div>
             
             <div className="flex-1 overflow-y-auto px-4 md:px-6">
-                <div className="pb-6">
+                <div className="pb-24">
                     <div className="space-y-4">
                         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">To Be Completed</h2>
                         {incompleteTasks.map((task) => (
@@ -149,15 +149,15 @@ export default function TasksPage() {
                 </div>
             </div>
 
-            <AnimatePresence>
-                {isAddingTask && (
-                     <motion.div
+            {isAddingTask && (
+                <AnimatePresence>
+                    <motion.div
                         initial={{ y: "100%" }}
                         animate={{ y: 0 }}
                         exit={{ y: "100%" }}
                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
                         className="fixed bottom-0 left-0 right-0 z-50"
-                     >
+                    >
                         <Card className="bg-card border-t-2 rounded-t-2xl shadow-lg">
                             <div className="p-4">
                                 <div className="flex justify-between items-center mb-4">
@@ -188,8 +188,8 @@ export default function TasksPage() {
                             </div>
                         </Card>
                     </motion.div>
-                )}
-            </AnimatePresence>
+                </AnimatePresence>
+            )}
         </div>
     );
 }
