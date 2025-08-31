@@ -1,6 +1,7 @@
+
 "use client";
 
-import { Home, Folder, Plus, User } from 'lucide-react';
+import { Home, Folder, Plus, Settings, CheckSquare } from 'lucide-react';
 import { Button } from './ui/button';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -19,14 +20,38 @@ export default function BottomNav() {
     const event = new CustomEvent('create-note');
     window.dispatchEvent(event);
   };
+  
+  const handleCreateTask = () => {
+    // Placeholder for creating a task
+    alert("Creating a new task!");
+  };
 
   const navItems = [
     { href: '/', icon: Home, label: 'Notes' },
+    { href: '/tasks', icon: CheckSquare, label: 'Tasks' },
     { href: '/folders', icon: Folder, label: 'Folders' },
+    { href: '/settings', icon: Settings, label: 'Settings' },
   ];
+  
+  const showAddButton = ['/', '/tasks'].includes(pathname);
+  
+  const onAddClick = () => {
+    if (pathname === '/') {
+        handleCreateNote();
+    } else if (pathname === '/tasks') {
+        handleCreateTask();
+    }
+  }
 
   return (
     <div className="fixed bottom-0 left-0 right-0 h-16 bg-background border-t md:hidden">
+       {showAddButton && (
+         <div className="absolute right-1/2 bottom-8 translate-x-1/2">
+            <Button size="icon" className="w-16 h-16 rounded-full shadow-lg" onClick={onAddClick}>
+                <Plus className="h-8 w-8" />
+            </Button>
+         </div>
+       )}
       <div className="flex justify-around items-center h-full max-w-md mx-auto">
         {navItems.map((item) => (
           <Link
@@ -41,18 +66,6 @@ export default function BottomNav() {
             <span className="text-xs mt-1">{item.label}</span>
           </Link>
         ))}
-         <div className="w-full flex justify-center items-center">
-            <Button size="icon" className="w-14 h-14 rounded-full shadow-lg absolute -top-7" onClick={handleCreateNote}>
-                <Plus className="h-7 w-7" />
-            </Button>
-         </div>
-         <Link
-            href="#"
-            className='flex flex-col items-center justify-center text-muted-foreground w-full h-full'
-          >
-            <User className="h-6 w-6" />
-            <span className="text-xs mt-1">Profile</span>
-          </Link>
       </div>
     </div>
   );
