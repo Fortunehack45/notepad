@@ -29,16 +29,16 @@ export default function BottomNav() {
     <div className="fixed bottom-0 left-0 right-0 h-16 bg-background border-t md:hidden">
       <div className="flex justify-around items-center h-full max-w-md mx-auto">
         {navItems.map((item) => (
-          <Link href={item.href} key={item.href} legacyBehavior>
-            <a
-              className={cn(
-                'flex flex-col items-center justify-center text-muted-foreground w-full h-full',
-                { 'text-primary': pathname === item.href }
-              )}
-            >
-              <item.icon className="h-6 w-6" />
-              <span className="text-xs mt-1">{item.label}</span>
-            </a>
+          <Link
+            href={item.href}
+            key={item.href}
+            className={cn(
+              'flex flex-col items-center justify-center text-muted-foreground w-full h-full',
+              { 'text-primary': pathname === item.href }
+            )}
+          >
+            <item.icon className="h-6 w-6" />
+            <span className="text-xs mt-1">{item.label}</span>
           </Link>
         ))}
          <div className="w-full flex justify-center items-center">
@@ -46,11 +46,12 @@ export default function BottomNav() {
                 <Plus className="h-7 w-7" />
             </Button>
          </div>
-         <Link href="#" legacyBehavior>
-            <a className='flex flex-col items-center justify-center text-muted-foreground w-full h-full'>
-                <User className="h-6 w-6" />
-                <span className="text-xs mt-1">Profile</span>
-            </a>
+         <Link
+            href="#"
+            className='flex flex-col items-center justify-center text-muted-foreground w-full h-full'
+          >
+            <User className="h-6 w-6" />
+            <span className="text-xs mt-1">Profile</span>
           </Link>
       </div>
     </div>
