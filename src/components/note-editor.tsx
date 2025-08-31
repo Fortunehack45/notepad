@@ -105,8 +105,6 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
     if (!visualViewport) return;
 
     const resizeHandler = () => {
-        // We get the inset from the bottom of the viewport.
-        // This is the space taken by on-screen-keyboards or other browser UI.
         const inset = window.innerHeight - visualViewport.height;
         setBottomInset(inset);
     };
@@ -286,7 +284,7 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
                         <Button variant="ghost" size="icon"><Camera className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon"><CheckSquare className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon"><PlusSquare className="w-5 h-5" /></Button>
-                        <Button variant="ghost" size="icon"><Paperclip className="w-5 h-5" /></Button>
+                        <Button variant B="ghost" size="icon"><Paperclip className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon" onClick={() => setTagSheetOpen(true)}><Badge className="p-1">#</Badge></Button>
                         <Button variant="ghost" size="icon"><Mic className="w-5 h-5" /></Button>
                         <Button variant="ghost" size="icon"><ListTodo className="w-5 h-5" /></Button>
@@ -336,5 +334,3 @@ export function NoteEditor({ note, onUpdate, onClose }: NoteEditorProps) {
     </div>
   );
 }
-
-    
