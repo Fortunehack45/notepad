@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useState, useEffect, ReactNode } from "react";
@@ -94,7 +95,16 @@ export const NotesProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const deleteNote = (noteId: string) => {
-    setNotes((prevNotes) => prevNotes.filter((note) => note.id !== noteId));
+    const noteToDelete = notes.find(note => note.id === noteId);
+    if(noteToDelete) {
+        if(noteToDelete.isArchived) {
+            // Permanently delete
+            setNotes(prevNotes => prevNotes.filter(note => note.id !== noteId));
+        } else {
+            // Archive it
+            updateNote({id: noteId, isArchived: true})
+        }
+    }
   };
   
   const createFolder = (folderData: Partial<Folder> = {}) => {

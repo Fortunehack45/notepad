@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useContext } from "react";
@@ -19,7 +20,7 @@ export default function FolderList() {
   const { folders, notes, createFolder } = context;
 
   const lockedNotesCount = notes.filter(note => note.isLocked).length;
-  const allNotesCount = notes.length;
+  const allNotesCount = notes.filter(note => !note.isArchived).length;
   const recentlyDeletedCount = notes.filter(note => note.isArchived).length;
 
 
