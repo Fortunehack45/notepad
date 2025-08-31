@@ -1,83 +1,65 @@
 "use client";
 
-import React, { useState, useContext, useEffect } from "react";
-import {
-  Sidebar,
-  SidebarProvider,
-  SidebarInset,
-  SidebarTrigger,
-  SidebarHeader,
-} from "@/components/ui/sidebar";
-import { NoteListSidebar } from "@/components/note-list-sidebar";
+import React, { useState, useContext } from "react";
 import { NoteEditor } from "@/components/note-editor";
-import { EmptyState } from "@/components/empty-state";
 import { NotesContext } from "@/contexts/notes-context";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { NoteFlowLogo } from "./icons";
+import { NoteList } from "@/components/note-list";
+import { BottomNav } from "@/components/bottom-nav";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { type Note } from "@/lib/types";
 
 export default function AppLayout() {
   const notesContext = useContext(NotesContext);
-  const isMobile = useIsMobile();
-
-  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
-  
-  useEffect(() => {
-    if (notesContext?.notes && notesContext.notes.length > 0 && !activeNoteId) {
-      const pinnedNote = notesContext.notes.find(n => n.isPinned);
-      if (pinnedNote) {
-        setActiveNoteId(pinnedNote.id);
-      } else {
-        setActiveNoteId(notesContext.notes[0].id);
-      }
-    }
-    if (notesContext?.notes && notesContext.notes.length === 0) {
-      setActiveNoteId(null);
-    }
-  }, [notesContext?.notes, activeNoteId]);
+  const [activeNote, setActiveNote] = useState<Note | null>(null);
 
   if (!notesContext) {
     return null; // Or a loading spinner
   }
 
-  const { notes, folders, tags, updateNote } = notesContext;
-  const activeNote = notes.find((note) => note.id === activeNoteId) || null;
+  const { notes, tags, updateNote, createNote } = notesContext;
 
+  const handleNoteSelect = (noteId: string | null) => {
+    if (noteId === null) {
+      setActiveNote(null);
+      return;
+    }
+    const note = notes.find((n) => n.id === noteId);
+    setActiveNote(note || null);
+  };
+  
+  const handleNoteUpdate = (noteData: Partial<Note> & { id: string }) => {
+    updateNote(noteData);
+    // also update the activeNote state
+    if (activeNote && activeNote.id === noteData.id) {
+        setActiveNote({...activeNote, ...noteData});
+    }
+  }
+
+  const handleCreateNote = () => {
+    const newNoteId = createNote();
+    handleNoteSelect(newNoteId);
+  };
+  
   return (
-    <SidebarProvider>
-      <div className="flex min-h-screen">
-        <Sidebar
-          variant="sidebar"
-          collapsible={isMobile ? "offcanvas" : "icon"}
-          className="group-data-[collapsible=icon]:border-r"
-        >
-          <NoteListSidebar
-            activeNoteId={activeNoteId}
-            setActiveNoteId={setActiveNoteId}
-          />
-        </Sidebar>
-        <SidebarInset className="flex flex-col">
-          <SidebarHeader className="h-14 flex items-center p-2 border-b md:hidden">
-            <SidebarTrigger />
-            <div className="flex-1 flex justify-center">
-              <NoteFlowLogo className="h-6" />
-            </div>
-          </SidebarHeader>
+    <div className="flex flex-col h-screen bg-background">
+      <div className="flex-1 overflow-y-auto">
+        <NoteList onNoteSelect={handleNoteSelect} />
+      </div>
 
-          {activeNote ? (
+      <Dialog open={!!activeNote} onOpenChange={(isOpen) => !isOpen && handleNoteSelect(null)}>
+        <DialogContent className="w-full h-full max-w-none sm:max-w-none sm:h-full flex flex-col p-0 gap-0">
+          {activeNote && (
             <NoteEditor
               key={activeNote.id}
               note={activeNote}
-              onUpdate={updateNote}
+              onUpdate={handleNoteUpdate}
               allTags={tags}
             />
-          ) : (
-            <EmptyState
-              title="No note selected"
-              description="Create a new note or select one from the list to start editing."
-            />
           )}
-        </SidebarInset>
-      </div>
-    </SidebarProvider>
+        </DialogContent>
+      </Dialog>
+      
+      <BottomNav onCreateNote={handleCreateNote} />
+    </div>
   );
 }

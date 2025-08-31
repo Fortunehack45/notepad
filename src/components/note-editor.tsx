@@ -19,6 +19,7 @@ import {
   Sparkles,
   X,
   Loader,
+  ChevronLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -202,7 +203,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
 
   if (!isUnlocked) {
      return (
-        <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
+        <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-card text-card-foreground">
             <Lock className="w-16 h-16 text-muted-foreground mb-4" />
             <h2 className="text-2xl font-bold mb-2">Note Locked</h2>
             <p className="text-muted-foreground mb-4">Enter the password to view this note.</p>
@@ -214,14 +215,19 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   }
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-card">
+    <div className="flex-1 flex flex-col min-h-0 bg-card text-card-foreground">
       <header className="flex items-center p-2 pr-4 border-b h-14 shrink-0">
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="icon" className="md:hidden">
+              <ChevronLeft />
+          </Button>
+        </div>
         <div className="flex-1">
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Untitled Note"
-            className="border-none text-lg font-bold tracking-tight shadow-none focus-visible:ring-0"
+            className="border-none text-lg font-bold tracking-tight shadow-none focus-visible:ring-0 bg-transparent"
           />
         </div>
         <div className="flex items-center gap-1">
