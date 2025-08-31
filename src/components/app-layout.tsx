@@ -5,8 +5,9 @@ import { NoteEditor } from "@/components/note-editor";
 import { NotesContext } from "@/contexts/notes-context";
 import { NoteList } from "@/components/note-list";
 import { BottomNav } from "@/components/bottom-nav";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { type Note } from "@/lib/types";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 export default function AppLayout() {
   const notesContext = useContext(NotesContext);
@@ -48,6 +49,9 @@ export default function AppLayout() {
 
       <Dialog open={!!activeNote} onOpenChange={(isOpen) => !isOpen && handleNoteSelect(null)}>
         <DialogContent className="w-full h-full max-w-none sm:max-w-none sm:h-full flex flex-col p-0 gap-0">
+          <VisuallyHidden>
+            <DialogTitle>Edit Note</DialogTitle>
+          </VisuallyHidden>
           {activeNote && (
             <NoteEditor
               key={activeNote.id}
