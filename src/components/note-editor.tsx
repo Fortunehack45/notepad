@@ -136,7 +136,25 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   const { toast } = useToast();
   const notesContext = useContext(NotesContext);
   const [isTagSheetOpen, setTagSheetOpen] = useState(false);
+  const editorRef = useRef<HTMLDivElement>(null);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
+  useEffect(() => {
+    const editorNode = editorRef.current;
+    if (!editorNode) return;
+
+    let initialHeight = editorNode.offsetHeight;
+    const resizeObserver = new ResizeObserver(() => {
+        if(editorNode.offsetHeight < initialHeight - 100) {
+            setIsKeyboardVisible(true)
+        } else {
+            setIsKeyboardVisible(false)
+        }
+    });
+
+    resizeObserver.observe(editorNode);
+    return () => resizeObserver.disconnect();
+  }, []);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -229,7 +247,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
   }
 
   return (
-    <div className="h-full flex flex-col bg-card text-card-foreground">
+    <div ref={editorRef} className="h-full flex flex-col bg-card text-card-foreground">
       <header className="flex items-center p-2 pr-4 border-b h-14 shrink-0">
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" onClick={() => window.history.back()}>
@@ -291,7 +309,7 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
           Last updated: {lastUpdated}
         </footer>
 
-        <div className="mt-auto">
+        <div className={`bottom-0 left-0 right-0 w-full ${isKeyboardVisible ? 'fixed' : 'relative'}`}>
             <Sheet open={isTagSheetOpen} onOpenChange={setTagSheetOpen}>
               <SheetTrigger asChild>
                   <button className="hidden">Open Tag Sheet</button>
@@ -334,5 +352,3 @@ export function NoteEditor({ note, onUpdate }: NoteEditorProps) {
     </div>
   );
 }
-
-    
