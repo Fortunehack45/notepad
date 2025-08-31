@@ -6,12 +6,9 @@ import { Button } from './ui/button';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { useContext } from 'react';
-import { NotesContext } from '@/contexts/notes-context';
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const notesContext = useContext(NotesContext);
   
   const handleCreateNote = () => {
     // This is a bit of a hack to trigger the creation in the main layout
@@ -22,8 +19,8 @@ export default function BottomNav() {
   };
   
   const handleCreateTask = () => {
-    // Placeholder for creating a task
-    alert("Creating a new task!");
+    const event = new CustomEvent('create-task');
+    window.dispatchEvent(event);
   };
 
   const navItems = [
